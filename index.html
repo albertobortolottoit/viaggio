@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viaggio</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#121c30"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viaggio">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<form id="lock" hidden autocomplete="off"><div class="lk"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M24 7l4 13 13 4-13 4-4 13-4-13-13-4 13-4z"/></svg><h1>Il nostro viaggio</h1><label for="pw">Parola d’accesso</label><input id="pw" type="password" autocomplete="current-password"><p id="pwe" aria-live="polite"></p><button class="btn p">Entra</button></div></form>
+<div id="app" hidden>
+<header id="top"><div class="w"><div class="hd"><div><p class="ct" id="city"></p><h1 id="title"></h1><p class="sub" id="sub"></p></div><div id="wx"></div></div></div></header>
+<nav id="days" aria-label="Scegli il giorno"></nav>
+<main class="w">
+<section id="v-day">
+ <div class="grid"><div class="colm">
+ <article class="blk mapb"><h2>La mappa</h2><div id="map"></div><div class="leg" id="leg"></div></article>
+ <article class="blk" id="hotel"></article></div>
+ <div class="colp"><div class="bh"><h2>Il programma</h2><p id="prog"></p></div><ol id="stops"></ol><p id="next"></p></div></div>
+</section>
+<section id="v-tix" hidden><h2 class="big">Biglietti</h2><article class="blk todo"><h3>Ancora da fare</h3><ul id="todo"></ul></article><div id="tix"></div></section>
+<section id="v-info" hidden><h2 class="big">Info utili</h2><div id="info"></div><p class="src">Mappe: © OpenStreetMap contributors. Percorsi: OSRM. Meteo: Open-Meteo.com.</p></section>
+</main>
+<nav id="tabs" aria-label="Sezioni">
+<button data-v="day"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.500C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Giornate</button>
+<button data-v="tix"><svg viewBox="0 0 24 24"><path d="M3 7h18v3.500a1.5 1.5 0 0 0 0 3V17H3v-3.500a1.5 1.5 0 0 0 0-3zM14 7v10"/></svg>Biglietti</button>
+<button data-v="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg>Info utili</button></nav>
+</div>
+<dialog id="dlg" aria-label="Dettaglio biglietto"><div id="dlgc"></div></dialog>
+<p id="boot">Apertura del viaggio…</p>
+<script src="leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
