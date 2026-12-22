@@ -30,7 +30,7 @@ const wi=c=>{const cl='<path d="M7 18a4 4 0 0 1 .5-8A5 5 0 0 1 17 9.5 4.2 4.2 0 
 let WX=X,live=false;try{const s=JSON.parse(LS.g('vdn-wx')||'null');if(s)WX={...X,...s}}catch(e){}
 async function weather(){const o={};await Promise.all(Object.keys(C).map(async k=>{const[a,b]=C[k].w;try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=16&timezone=auto`)).json();const d=j.daily;o[k]=d.time.map((t,i)=>[t,d.weather_code[i],d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i]])}catch(e){}}));if(Object.keys(o).length){WX={...WX,...o};live=true;LS.s('vdn-wx',JSON.stringify(WX));wx();info()}}
 const wd=(c,d)=>(WX[c]||[]).find(r=>r[0]===d&&r[2]!=null);
-function wx(){const x=D[cur],r=wd(x.c,x.d);$('wx').innerHTML=r?(([i,n])=>`${i}<span><b>${Math.round(r[2])}° / ${Math.round(r[3])}°</b>${n}${r[4]!=null?`, pioggia ${r[4]}%`:''}</span>`)(wi(r[1])):`${svg('<path d="M10 14.500V5a2 2 0 0 1 4 0v9.500a4 4 0 1 1-4 0zM12 9v8"/>')}<span>Media di gennaio<br>${E(C[x.c].clim)}</span>`}
+function wx(){const x=D[cur],r=wd(x.c,x.d);$('wx').innerHTML=r?(([i,n])=>`${i}<span><b>${Math.round(r[2])}° / ${Math.round(r[3])}°</b>${n}${r[4]!=null?`, pioggia ${r[4]}%`:''}${(day(x.d)-day(iso(new Date())))/864e5>5?'<br>Indicativa, è ancora presto':''}</span>`)(wi(r[1])):`${svg('<path d="M10 14.500V5a2 2 0 0 1 4 0v9.500a4 4 0 1 1-4 0zM12 9v8"/>')}<span>Media di gennaio<br>${E(C[x.c].clim)}</span>`}
 /* mappa */
 let map,GEO,layers={},over;
 const dec=a=>{const o=[];let y=0,x=0;for(let i=0;i<a.length;i+=2){y+=a[i];x+=a[i+1];o.push([y/1e5,x/1e5])}return o};
