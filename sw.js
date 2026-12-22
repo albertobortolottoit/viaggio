@@ -1,5 +1,6 @@
-const V='viaggio-3b8e18219b',F=["./", "app.css", "app.js", "data.enc.json", "fonts/figtree.woff2", "fonts/marcellus.woff2", "geo.json", "icon-192.png", "icon-512.png", "index.html", "leaflet.css", "leaflet.js", "manifest.webmanifest"];
-addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('viaggio-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
- e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
+const V='viaggio-6fd8d5f627',M='mappa-osm',F=["./", "app.css", "app.js", "data.enc.json", "fonts/figtree.woff2", "fonts/marcellus.woff2", "geo.json", "icon-192.png", "icon-512.png", "index.html", "leaflet.css", "leaflet.js", "manifest.webmanifest"];
+addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
+addEventListener('activate',e=>e.waitUntil((async()=>{const old=(await caches.keys()).filter(x=>x.startsWith('viaggio-')&&x!==V);await Promise.all(old.map(x=>caches.delete(x)));await clients.claim();if(old.length)for(const c of await clients.matchAll({type:'window'}))c.navigate(c.url).catch(()=>{})})()));
+const tile=async(e)=>{const c=await caches.open(M),h=await c.match(e.request);if(h&&(Date.now()-Date.parse(h.headers.get('date')||0)<6048e5||!navigator.onLine))return h;try{const r=await fetch(e.request);if(r.ok){const k=r.clone();e.waitUntil(c.put(e.request,k).then(async()=>{const a=await c.keys();if(a.length>900)await Promise.all(a.slice(0,a.length-900).map(x=>c.delete(x)))}))}return r}catch(x){if(h)return h;throw x}};
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;if(u.hostname==='tile.openstreetmap.org'){e.respondWith(tile(e));return}if(u.origin!==location.origin)return;
+ e.respondWith(caches.match(e.request,{cacheName:V,ignoreSearch:true}).then(r=>r||fetch(e.request)))});

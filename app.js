@@ -35,7 +35,7 @@ function wx(){const x=D[cur],r=wd(x.c,x.d);$('wx').innerHTML=r?(([i,n])=>`${i}<s
 let map,GEO,layers={},over;
 const dec=a=>{const o=[];let y=0,x=0;for(let i=0;i<a.length;i+=2){y+=a[i];x+=a[i+1];o.push([y/1e5,x/1e5])}return o};
 const REG={ny:['nyx','ny'],yv:['yu','va'],me:['yu','me'],ba:['yu','ba'],tu:['yu','tu'],im:['yu','im'],pa:['pax','pa']};
-function region(k){if(layers[k])return layers[k];const g=GEO[k],o={interactive:false,renderer:cv},a=L.layerGroup(),mn=L.layerGroup();
+function region(k){if(layers[k])return layers[k];const g=GEO[k],o={interactive:false,renderer:cv,pane:'vec'},a=L.layerGroup(),mn=L.layerGroup();
  const[s,w,n,e]=g.b;if(!k.endsWith('x')&&k!=='yu')L.rectangle([[s,w],[n,e]],{...o,stroke:false,fillColor:'#1a2540',fillOpacity:1}).addTo(a);
  g.p.forEach(p=>L.polygon(p.map(dec),{...o,stroke:false,fillColor:'#1d3a3a',fillOpacity:1}).addTo(a));
  g.w.forEach(p=>L.polygon(p.map(dec),{...o,stroke:false,fillColor:'#0c3350',fillOpacity:1}).addTo(a));
@@ -47,7 +47,7 @@ const spread=()=>{const q=mks.map(m=>{const p=map.latLngToContainerPoint(m.getLa
 let cv;const zoomed=()=>{spread();const z=map.getZoom();Object.values(layers).forEach(l=>{const w=map.hasLayer(l.a)&&z>=l.min;w!==map.hasLayer(l.mn)&&(w?l.mn.addTo(map):map.removeLayer(l.mn))})};
 async function drawMap(){
  if(!GEO){try{GEO=await(await fetch('geo.json')).json()}catch(e){$('map').textContent='Mappa non disponibile';return}}
- if(!map){map=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25,scrollWheelZoom:false,maxZoom:18});L.control.zoom({position:'topright',zoomInTitle:'Ingrandisci',zoomOutTitle:'Riduci'}).addTo(map);map.attributionControl.setPrefix(false).addAttribution('© OpenStreetMap');cv=L.canvas({padding:.3});map.setView([40.72,-73.99],12);map.on('zoomend',zoomed)}
+ if(!map){map=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:document.querySelector('link[rel=manifest]')?1:.25,scrollWheelZoom:false,maxZoom:18});L.control.zoom({position:'topright',zoomInTitle:'Ingrandisci',zoomOutTitle:'Riduci'}).addTo(map);map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');map.createPane('vec').style.zIndex=150;cv=L.canvas({padding:.3,pane:'vec'});if(document.querySelector('link[rel=manifest]'))L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,className:'osm',keepBuffer:3}).addTo(map);map.setView([40.72,-73.99],12);map.on('zoomend',zoomed)}
  const x=D[cur];Object.values(layers).forEach(l=>{map.removeLayer(l.a);map.removeLayer(l.mn)});if(over)map.removeLayer(over);over=L.featureGroup().addTo(map);
  REG[x.c].forEach(k=>region(k).a.addTo(map));
  const top={renderer:L.svg()},S={f:{color:'#d2ae6a',weight:4},c:{color:'#f0b27a',weight:4},m:{color:'#8fb6ea',weight:3,dashArray:'8 7'},b:{color:'#7fd3d8',weight:3,dashArray:'1 7',lineCap:'round'}};
