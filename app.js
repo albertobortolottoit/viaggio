@@ -15,7 +15,7 @@ async function load(){
    const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(enc.salt),iterations:enc.it},m,256));const d=await open(raw);LS.s('vdn-key',btoa(String.fromCharCode(...raw)));$('lock').hidden=true;ok(d)}
   catch(e){$('pwe').textContent='Parola non corretta. Riprovate.'}}));
 }
-const {P,C,H,D,T,F,I,X}=await load();$('boot').hidden=true;$('app').hidden=false;
+const {P,C,H,D,T,F,I,X,N}=await load();$('boot').hidden=true;$('app').hidden=false;
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const f1=(d,o)=>d.toLocaleDateString('it-IT',o),up=s=>s[0].toUpperCase()+s.slice(1);
 let done={};try{done=JSON.parse(LS.g('vdn-done')||'{}')}catch(e){}
@@ -75,6 +75,8 @@ function render(){const x=D[cur],d=day(x.d),c=C[x.c],n=now(x);pins={};
 const gm=(p,m)=>`https://www.google.com/maps/dir/?api=1&destination=${P[p].join('%2C')}&travelmode=${m}`;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
  if(q.id){done[q.id]?delete done[q.id]:done[q.id]=1;LS.s('vdn-done',JSON.stringify(done));const on=!!done[q.id];b.setAttribute('aria-pressed',on);b.textContent=on?'Fatto':'Segna fatto';b.closest('.s').classList.toggle('done',on)}
+ else if(q.k){done[q.k]?delete done[q.k]:done[q.k]=1;LS.s('vdn-done',JSON.stringify(done));document.querySelectorAll('[data-k="'+q.k+'"]').forEach(e=>e.setAttribute('aria-pressed',!!done[q.k]))}
+ else if(q.d!=null){dom=+q.d;domani()}
  else if(q.t)ticket(q.t);else if(q.v)tab(q.v,1);
  else if(q.p!=null){const m=pins[q.p];if(m){map.setView(m.getLatLng(),16,{animate:false});m.openTooltip()}$('map').scrollIntoView({block:'center',behavior:'smooth'})}
  else if(q.r)doc(q.r,q.n);else if('dclose'in q)$('doc').close();else if('close'in q)$('dlg').close();else if(q.c)navigator.clipboard.writeText(q.c).then(()=>b.textContent='Copiato',()=>b.textContent='Tenete premuto il codice')});
@@ -90,9 +92,17 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 function tix(){$('todo').innerHTML=F.map(f=>`<li><b>${E(f[0])}</b><span>${E(f[1])}</span></li>`).join('');$('tix').innerHTML=['Voli','Hotel','Trasporti','Esperienze','Documenti'].map(g=>`<h3 class="tg">${g}</h3><div class="tl">${T.filter(t=>t.g===g).sort((a,b)=>a.d<b.d?-1:1).map(t=>`<button class="t" data-t="${t.k}"><span><b>${E(t.n)}</b><i>${E(t.r)}</i><u>${E(t.w)}</u></span><span>${t.q?svg('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2h-2z"/>')+'QR':svg('<path d="M9 5l7 7-7 7"/>')+'Apri'}</span></button>`).join('')}</div>`).join('')}
 function info(){$('info').innerHTML=I.map(([k,n,l])=>{const r=(WX[k]||[]).filter(r=>r[2]!=null&&r[0]>=iso(new Date())).slice(0,6);return `<article class="blk"><h3>${E(n)}</h3><p class="ck2" data-z="${C[k].tz}"></p><small>${E(C[k].it)}</small>${r.length?`<div class="fw">${r.map(r=>`<span>${f1(day(r[0]),{weekday:'short',day:'numeric'})}${wi(r[1])[0]}<b>${Math.round(r[2])}°</b>${Math.round(r[3])}°</span>`).join('')}</div>`:''}<ul>${l.map(t=>`<li>${E(t)}</li>`).join('')}</ul></article>`}).join('')+`<article class="blk"><h3>Assistenza</h3><ul><li>Assicurazione AXA, emergenza medica 24 ore su 24: +39 02 5003 3158</li><li>Spese mediche fino a €500.000 a persona</li><li>Unità di Crisi della Farnesina: +39 06 36225</li><li>Pullman ADO: solucioneshola@ado.com.mx</li><li>Daytrip: +1 628 288 2020</li></ul></article>`;clk()}
 const clk=()=>document.querySelectorAll('[data-z]').forEach(e=>e.textContent=new Date().toLocaleTimeString('it-IT',{timeZone:e.dataset.z,hour:'2-digit',minute:'2-digit'}));setInterval(clk,2e4);
-function tab(v,s){['day','tix','info'].forEach(k=>$('v-'+k).hidden=k!==v);$('top').hidden=$('days').hidden=v!=='day';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(s)scrollTo(0,0);if(v==='day'&&map)map.invalidateSize()}
+function tab(v,s){['day','dom','tix','info'].forEach(k=>$('v-'+k).hidden=k!==v);$('top').hidden=$('days').hidden=v!=='day';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(v==='dom'){dom=domI()??dom;domani()}if(s)scrollTo(0,0);if(v==='day'&&map)map.invalidateSize()}
+/* per domani */
+let dom=0;
+const domI=()=>{const n=new Date();if(n.getHours()>=5)n.setDate(n.getDate()+1);const i=D.findIndex(x=>x.d===iso(n));return i<0?null:i};
+const lista=i=>{const n=N[i];return `<p class="us">${E(n.u)}</p>`+[['r','Ricordare'],['v','Verificare'],['p','Prenotare'],['g','Pagare']].filter(g=>n[g[0]].length).map(([k,t])=>`<h3 class="pg">${t}</h3><ul class="pl">${n[k].map((x,j)=>{const id=`p${i}${k}${j}`;return `<li><button data-k="${id}" aria-pressed="${!!done[id]}"><i></i><span>${E(x)}</span></button></li>`}).join('')}</ul>`).join('')};
+const nomeG=i=>f1(day(D[i].d),{weekday:'long',day:'numeric',month:'long'});
+function domani(){const i=dom;$('domt').textContent=i===domI()?'Per domani':'Da preparare';$('dom').innerHTML=`<div class="pn"><button class="btn" data-d="${i-1}"${i?'':' disabled'} aria-label="Giorno prima">‹</button><p><b>${E(up(nomeG(i)))}</b>${E(D[i].t)}</p><button class="btn" data-d="${i+1}"${i<D.length-1?'':' disabled'} aria-label="Giorno dopo">›</button></div>${lista(i)}`}
+function sera(){const i=domI(),h=new Date().getHours();if(i==null||(h<18&&h>=5)||LS.g('vdn-sera')===D[i].d||$('dlg').open||$('doc').open)return;LS.s('vdn-sera',D[i].d);$('dlgc').innerHTML=`<div class="dh"><h2>Per domani</h2><p>${E(up(nomeG(i)))}</p><p>${E(D[i].t)}</p></div><div class="ps">${lista(i)}</div><div class="df"><button class="btn p" data-close>Chiudi</button></div>`;$('dlg').showModal();$('dlg').scrollTop=0}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sera()});setInterval(sera,6e4);
 function go(i){cur=i;history.replaceState(null,'','#giorno-'+(i+1));days();render();drawMap();scrollTo(0,0)}
 addEventListener('hashchange',()=>{fromHash();days();render();drawMap()});
 addEventListener('claude:export',e=>e.detail.setRows('#stops',D.flatMap(x=>x.s.map((s,i)=>({Giorno:x.d,Ora:s[0],Tappa:s[1],Indirizzo:s[2],Come:how(s),Note:s[4],Biglietto:s[6],Fatto:done[x.d+'-'+i]?'sì':''})))));
-tab('day');days();render();tix();info();drawMap();weather();if('serviceWorker'in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+tab('day');days();render();tix();info();drawMap();weather();sera();if('serviceWorker'in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })().catch(e=>{const b=document.getElementById('boot');b.hidden=false;b.textContent='Non riesco ad aprire i dati. Ricaricate la pagina.';console.error(e)});
